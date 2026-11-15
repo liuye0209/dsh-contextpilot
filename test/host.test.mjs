@@ -21,7 +21,7 @@ test('host entry registers dashboard, API and commands without private hooks', (
   apply(ctx)
   assert.equal(name, 'dsh-contextpilot')
   assert.ok(routes.some((route) => route.path === '/dsh-contextpilot'))
-  assert.ok(routes.some((route) => route.path === '/dsh-contextpilot/'))
+  assert.ok(routes.some((route) => route.kind === 'prefix' && route.path === '/dsh-contextpilot'))
   assert.deepEqual(commands.map((command) => command.name), ['context', 'memory'])
   if (oldHome === undefined) delete process.env.DSH_HOME
   else process.env.DSH_HOME = oldHome

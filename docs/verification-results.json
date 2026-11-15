@@ -1,0 +1,76 @@
+{
+  "verified_on": "2026-11-15",
+  "timezone": "Asia/Shanghai",
+  "scope": "isolated real CLI/web HTTP integration; synthetic memory and benchmark only",
+  "local_checks": {
+    "unit_tests_passed": 20,
+    "unit_tests_failed": 0,
+    "library_syntax": "passed",
+    "integration_runner_syntax": "passed"
+  },
+  "environment": {
+    "platform": "win32",
+    "node": "v26.7.0",
+    "powershell": "7.6.7",
+    "dsh_cli": "0.2.2-rc.1",
+    "plugin": "1.0.0"
+  },
+  "integration": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "authenticated launch-token exchange",
+        "status": 303
+      },
+      {
+        "name": "/dsh-contextpilot/api/status",
+        "status": 200
+      },
+      {
+        "name": "/dsh-contextpilot/api/stats",
+        "status": 200
+      },
+      {
+        "name": "/dsh-contextpilot",
+        "status": 200
+      },
+      {
+        "name": "unauthenticated plugin request rejected",
+        "status": 401
+      },
+      {
+        "name": "synthetic memory saved",
+        "status": 201,
+        "mergedFromPreviousRun": true
+      },
+      {
+        "name": "live memory search and project isolation",
+        "passed": true
+      },
+      {
+        "name": "live explicit compaction and archive write",
+        "passed": true,
+        "estimated": true
+      }
+    ],
+    "consecutive_host_runs": 2,
+    "restart_memory_merge": true
+  },
+  "benchmark": {
+    "before": 7634,
+    "after": 783,
+    "saved": 6851,
+    "reduction": 89.74,
+    "strategy": "dedupe+extractive-summary",
+    "archived": 32,
+    "estimated": true
+  },
+  "not_verified": [
+    "browser visual acceptance",
+    "native command invocation",
+    "official tokenizer/API billing",
+    "transparent context interception",
+    "older Desktop versions"
+  ],
+  "privacy": "No launch URLs, cookies, credential files, runtime paths, raw archives or user memories included."
+}

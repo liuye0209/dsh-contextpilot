@@ -6,7 +6,7 @@
 
 ## 中文说明
 
-DSH ContextPilot 提供长期 DSH 对话的本地记忆、项目隔离、历史召回和显式上下文优化 API。当前版本为待真实宿主集成验证的实现：压缩源消息保存为本地档案，可手动恢复；尚未提供自动回滚接口。普通记忆新增/内容编辑使用常见凭据格式过滤，导入及原始档案没有完整脱敏保证。默认不上传聊天内容，也不依赖云端数据库或付费 Embedding API。
+DSH ContextPilot 提供长期 DSH 对话的本地记忆、项目隔离、历史召回和显式上下文优化 API。已通过官方 DSH CLI `0.2.2-rc.1` 的隔离 web profile 安装与 HTTP 集成验证。压缩源消息保存为本地档案，可手动恢复；尚未提供自动回滚接口。普通记忆新增/内容编辑使用常见凭据格式过滤，导入及原始档案没有完整脱敏保证。默认不上传聊天内容，也不依赖云端数据库或付费 Embedding API。
 
 ### 核心功能
 
@@ -33,7 +33,7 @@ lib/index.js ── Dashboard + API + command adapter
 
 ### 安装
 
-要求：Windows、PowerShell 7、Node.js 20+、DSH 兼容 Cordis 宿主和已加入 PATH 的 `dsh` CLI。
+已验证环境：Windows x64、PowerShell 7、Node.js 26.7.0、官方 DSH CLI `0.2.2-rc.1`。该 DSH 版本要求 Node ≥24.9.0；插件核心库的独立最低要求是 Node 20。安装前应确保 `dsh` 在当前终端 PATH 中。完整隔离安装步骤见 [真实 CLI 验证报告](docs/DSH-INTEGRATION.md)。
 
 ```powershell
 Set-Location 'C:\Projects\dsh-contextpilot' # replace with your clone directory
@@ -54,36 +54,39 @@ dsh plugin --profile web add .\dsh-contextpilot-1.0.0.tgz
 .\scripts\uninstall.ps1 -Profile web -PurgeData
 ```
 
-当前开发机未找到 `dsh` CLI，安装脚本会只打印命令而不修改 DSH。
+已于 2026-11-15 使用官方 `@deepseek-ai/dsh@0.2.2-rc.1` 在隔离 `DSH_HOME` 完成真实安装、启动、HTTP 认证和接口验证。CLI 安装在独立验证目录，未修改用户全局 PATH。DSH 自身要求 Node ≥24.9。复现步骤见 [真实 CLI 验证报告](docs/DSH-INTEGRATION.md)。如果当前终端找不到 `dsh`，安装脚本仍会只打印命令。
 
 ### 使用
 
-下面的 URL 以 `http://127.0.0.1:3080` 为示例；替换为实际 DSH 地址和端口。接口应通过宿主的可信本地连接访问。端口未经过本机 DSH 实测。
+先运行 `dsh web --no-open`，使用终端打印的启动 URL 完成认证。示例会在本机内存中保留 Cookie；不要把启动 URL 或 Cookie 发到 Issue、日志或仓库。实际测试使用系统分配的回环端口，不要求 3080。
 
 ```powershell
-$api = 'http://127.0.0.1:3080/dsh-contextpilot/api'
+$launchUrl = Read-Host 'Paste the launch URL printed by your local dsh web process'
+$landing = Invoke-WebRequest -Uri $launchUrl -SessionVariable dshSession
+$origin = ([uri]$launchUrl).GetLeftPart([System.UriPartial]::Authority)
+$api = "$origin/dsh-contextpilot/api"
 
 # 写入明确指定项目的记忆
 $memory = @{ projectId = 'demo'; content = 'Use PowerShell 7'; category = 'decision'; pinned = $true }
-Invoke-RestMethod -Method Post -Uri "$api/memory" -ContentType 'application/json' -Body ($memory | ConvertTo-Json)
+Invoke-RestMethod -WebSession $dshSession -Method Post -Uri "$api/memory" -ContentType 'application/json' -Body ($memory | ConvertTo-Json)
 
 # 按项目检索，项目 ID 必须与写入时一致
-Invoke-RestMethod -Uri "$api/memory/search?q=PowerShell&project=demo"
+Invoke-RestMethod -WebSession $dshSession -Uri "$api/memory/search?q=PowerShell&project=demo"
 
 # 设置默认项目；/project 写入元数据，不会自动切换默认项目
 $config = @{ activeProject = 'demo' } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "$api/config" -ContentType 'application/json' -Body $config
+Invoke-RestMethod -WebSession $dshSession -Method Post -Uri "$api/config" -ContentType 'application/json' -Body $config
 
 # 有限预算召回，返回 text 供协作方使用，不自动注入 DSH
 $recall = @{ query = 'PowerShell'; projectId = 'demo'; maxTokens = 200 } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "$api/recall" -ContentType 'application/json' -Body $recall
+Invoke-RestMethod -WebSession $dshSession -Method Post -Uri "$api/recall" -ContentType 'application/json' -Body $recall
 
 # 显式压缩消息；必须由调用者提供消息列表
 $messages = @{ messages = @(@{ role = 'user'; content = 'Continue demo project' }); maxTokens = 1000 }
-Invoke-RestMethod -Method Post -Uri "$api/compact" -ContentType 'application/json' -Body ($messages | ConvertTo-Json -Depth 6)
+Invoke-RestMethod -WebSession $dshSession -Method Post -Uri "$api/compact" -ContentType 'application/json' -Body ($messages | ConvertTo-Json -Depth 6)
 
 # 导出结构化数据；原始 archives 目录需单独备份
-Invoke-RestMethod -Uri "$api/export" | ConvertTo-Json -Depth 100 | Set-Content -Encoding utf8 contextpilot-export.json
+Invoke-RestMethod -WebSession $dshSession -Uri "$api/export" | ConvertTo-Json -Depth 100 | Set-Content -Encoding utf8 contextpilot-export.json
 ```
 
 Dashboard：`http://<DSH host>/dsh-contextpilot`
@@ -120,12 +123,15 @@ POST /reset
 - 20 项 Node 测试全部通过。
 - JavaScript 语法检查通过。
 - 本地基准估算输入 Token 降幅为 **89.74%**。
+- 真实 DSH CLI：插件安装、启动认证、状态/统计/Dashboard HTTP 200、无认证请求 401、记忆写入与重启恢复、项目隔离及显式压缩通过；卸载已验证。
+
+可复现步骤：[DSH-INTEGRATION](docs/DSH-INTEGRATION.md)。可公开的结构化验证结果：[verification-results.json](docs/verification-results.json)。此数据仅含检查结果及合成基准，不包含用户记忆、凭据、启动令牌或 Cookie。
 
 89.74% 是本地样本的估算结果，不代表真实 API Token 用量下降，也不是官方 Tokenizer 验证结果；API 估算值会标记为 `estimated: true`。
 
 ### 已知限制
 
-- 未完成真实 `dsh` CLI 安装和加载验证。
+- 真实 CLI 验证覆盖 Windows、Node 26.7.0、DSH `0.2.2-rc.1` 和独立 web profile；不代表旧 Desktop 版本或所有 profile 都兼容。
 - 登录后的 Dashboard 尚未完成实际桌面会话验收。
 - 尚未通过真实 Tokenizer 验证 Token 节省效果。
 - 2026-11-09 的本地检查未确认可用的公开上下文构建或工具结果拦截合同；这不证明所有 DSH 版本都没有该接口。
@@ -138,7 +144,7 @@ POST /reset
 
 ### V1.1 计划
 
-真实 DSH 集成验证、官方 Tokenizer 适配、检索优化、多进程存储锁、Dashboard 视觉测试和可选 `billion-context` 状态适配。
+在已通过的 CLI/web HTTP 验证基础上，继续原生命令与浏览器视觉验证、官方 Tokenizer 适配、检索优化、多进程存储锁及可选 `billion-context` 状态适配。
 
 ## English
 
@@ -156,4 +162,6 @@ npm pack
 
 The repository contains 20 passing deterministic tests and a passing JavaScript syntax check. The 89.74% local reduction is an estimate for the benchmark sample, not provider billing data and not an official-tokenizer result.
 
-The current DSH public plugin surface has no verified context-builder or tool-output interception hook. Real CLI loading, logged-in Dashboard behavior and provider token usage remain to be verified. See [docs/PHASE-0.md](docs/PHASE-0.md), [docs/LIMITATIONS.md](docs/LIMITATIONS.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TEST-REPORT.md](docs/TEST-REPORT.md) and [docs/V1.1.md](docs/V1.1.md).
+Real CLI installation and loading were verified on Windows with DSH 0.2.2-rc.1 in an isolated web profile: authenticated status, stats, Dashboard HTTP, memory persistence and explicit compaction passed. Browser visual acceptance and provider token usage remain unverified. See [docs/DSH-INTEGRATION.md](docs/DSH-INTEGRATION.md), [docs/PHASE-0.md](docs/PHASE-0.md), [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
+
+The verified DSH CLI requires Node >=24.9.0. HTTP clients must first exchange the local launch URL for a cookie and send it on subsequent requests; unauthenticated status requests return 401. Public sanitized check results are available in [docs/verification-results.json](docs/verification-results.json).

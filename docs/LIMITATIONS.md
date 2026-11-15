@@ -1,5 +1,7 @@
 # Known limitations
 
+Verified on 2026-11-15: official DSH CLI 0.2.2-rc.1 installation, isolated web startup, authenticated plugin HTTP endpoints, memory persistence across restart and explicit compaction. See [DSH-INTEGRATION.md](DSH-INTEGRATION.md). This does not establish compatibility with the older Desktop build or every profile.
+
 - No public DSH context-builder or tool-result hook was found; automatic per-turn interception is not enabled.
 - Token counts are estimates (`CJK ≈ 1.7 chars/token`, other text `≈ 4 chars/token`) until a verified tokenizer is supplied.
 - Summaries are deterministic extractive summaries; they do not infer facts or call an LLM.

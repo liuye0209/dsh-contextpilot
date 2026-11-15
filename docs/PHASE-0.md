@@ -2,7 +2,9 @@
 
 检查日期：2026-11-09（Asia/Shanghai）
 
-## 已核实环境
+更新：2026-11-15 已在独立环境实际安装官方 DSH CLI 0.2.2-rc.1，完成插件安装及 authenticated HTTP 加载验证。以下表格保留初始调查状态，当前集成证据见 [DSH-INTEGRATION.md](DSH-INTEGRATION.md)。
+
+## 初始环境记录（2026-11-09）
 
 | 项目 | 结果 |
 | --- | --- |
@@ -26,9 +28,9 @@
 
 本机已存在 `billion-context` `0.1.209`，其文档和 bundle patch 明确提供 DSH 原生代理压缩与 `/acp` 命令。该项目适合作为透明模型流压缩的兼容方案，但它不是 ContextPilot 的运行时依赖。
 
-## 未验证项目
+## 当前验证边界（2026-11-15）
 
-- 当前 DSH profile 的真实启动加载（本机缺少可调用 `dsh` CLI）。
+- 已完成：官方 CLI 0.2.2-rc.1 隔离安装、插件 web profile 加载及认证 HTTP 检查；不覆盖旧 Desktop 0.2.1-rc.3。
 - 登录后的 Dashboard 视觉验收。
 - 真实模型 Tokenizer 与 API 计量数据。
 - 私有的上下文拼接、工具输出截取、模型信息服务合同。
