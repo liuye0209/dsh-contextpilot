@@ -1,0 +1,5 @@
+# ContextPilot host entry. Install with:
+# dsh plugin --profile <web|desktop> add dsh-contextpilot
+- insert:
+    - id: dsh-contextpilot
+      name: dsh-contextpilot

@@ -1,0 +1,30 @@
+# Dependencies and package-manager state
+node_modules/
+.npm-cache/
+.pnpm-store/
+
+# Local runtime data and secrets
+.env
+.env.*
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.corrupt.json
+contextpilot-data/
+contextpilot/
+archives/
+contextpilot.json
+contextpilot-export*.json
+*credentials*
+.dsh/
+
+# Temporary and editor files
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
+
+# Release archives are kept as local/Release candidates, not source commits
+*.tgz

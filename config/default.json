@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "autoCompact": true,
+  "mode": "balanced",
+  "maxContextTokens": 100000,
+  "compressionThreshold": 0.78,
+  "reserveOutputTokens": 8192,
+  "safetyMarginTokens": 2048,
+  "recentMessages": 12,
+  "memoryRecallLimit": 8,
+  "memoryRecallTokens": 1800,
+  "toolOutputTokens": 2400,
+  "summaryDetail": "balanced",
+  "activeProject": "default"
+}
