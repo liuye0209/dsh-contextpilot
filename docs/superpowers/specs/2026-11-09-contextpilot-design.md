@@ -1,5 +1,7 @@
 # DSH ContextPilot Design
 
+Historical initial design. The current conservative compression, full backup and security behavior supersede the original design notes; see `docs/SAFETY-STATUS.md` and `docs/DSH-INTEGRATION.md`.
+
 ## Goal
 
 Deliver a local-first DSH plugin that provides durable, project-isolated memory, bounded retrieval, reversible deterministic compression and management surfaces without private runtime patching.

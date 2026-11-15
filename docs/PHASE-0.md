@@ -4,6 +4,8 @@
 
 更新：2026-11-15 已在独立环境实际安装官方 DSH CLI 0.2.2-rc.1，完成插件安装及 authenticated HTTP 加载验证。以下表格保留初始调查状态，当前集成证据见 [DSH-INTEGRATION.md](DSH-INTEGRATION.md)。
 
+接口调查更正：0.2.2-rc.1 官方包已确认 system-prompt assembly、`agent/pre-step`、Session surface 和 `llm/stream` 等公开扩展点。LLM 请求受深度冻结和持久化回放约束，不能在发送前随意改写。完整自动接入仍待实现，详见 [SAFETY-STATUS.md](SAFETY-STATUS.md)。初始“未发现合同”不能作为最新版本不存在扩展点的结论。
+
 ## 初始环境记录（2026-11-09）
 
 | 项目 | 结果 |

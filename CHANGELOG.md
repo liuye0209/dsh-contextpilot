@@ -1,5 +1,15 @@
 # Changelog
 
+## Safety and integrity follow-up — 2026-11-15
+
+- Trust-service failure now rejects with 503; authenticated operation and unauthenticated 401 behavior remain verified.
+- Full backups include original archive payloads; validated import ignores supplied paths and stages replacement with rollback on ordinary rename failure.
+- Forget cascades matching references into archives/summaries; reset removes managed disk archives/recovery copies. Empty forget queries are rejected.
+- Removed lossy history summarization/truncation. Exact dedupe preserves unique messages and code, with HTTP 422 for an impossible budget.
+- Verified the official DeepSeek-V3 tokenizer: 7,783 → 4,873 content tokens (37.39%). Retired the old lossy 89.74% headline; the current heuristic figure is 37.33%.
+- Authenticated isolated Chrome desktop/mobile refresh/export and console checks pass. Added 13 safety regressions; 33 unit tests pass.
+- Re-audited current public DSH extension points and documented the durable Session/agent integration still to implement.
+
 ## 1.0.0 integration follow-up — 2026-11-15
 
 - Fixed the API prefix route boundary for the official DSH WebServer; repacked and reinstalled the local package to verify the fix.

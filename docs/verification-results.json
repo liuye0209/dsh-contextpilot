@@ -1,19 +1,25 @@
 {
   "verified_on": "2026-11-15",
   "timezone": "Asia/Shanghai",
-  "scope": "isolated real CLI/web HTTP integration; synthetic memory and benchmark only",
+  "scope": "isolated official CLI and authenticated Chrome; synthetic data only",
   "local_checks": {
-    "unit_tests_passed": 20,
-    "unit_tests_failed": 0,
+    "integration_runner_syntax": "passed",
+    "tokenizer_script_syntax": "passed",
     "library_syntax": "passed",
-    "integration_runner_syntax": "passed"
+    "unit_tests_failed": 0,
+    "unit_tests_passed": 33
   },
   "environment": {
-    "platform": "win32",
+    "plugin": "1.0.0",
     "node": "v26.7.0",
     "powershell": "7.6.7",
+    "platform": "win32",
+    "viewports": [
+      "1365x900",
+      "390x844"
+    ],
     "dsh_cli": "0.2.2-rc.1",
-    "plugin": "1.0.0"
+    "browser_validation": "isolated installed Chrome via playwright-core 1.56.1; Browser plugin absent"
   },
   "integration": {
     "passed": true,
@@ -51,6 +57,18 @@
         "name": "live explicit compaction and archive write",
         "passed": true,
         "estimated": true
+      },
+      {
+        "name": "impossible budget rejected without dropping constraints",
+        "status": 422
+      },
+      {
+        "name": "full HTTP backup includes original archive payloads",
+        "passed": true
+      },
+      {
+        "name": "authenticated Chrome Dashboard: desktop/mobile, refresh/export, no console errors",
+        "passed": true
       }
     ],
     "consecutive_host_runs": 2,
@@ -58,19 +76,21 @@
   },
   "benchmark": {
     "before": 7634,
-    "after": 783,
-    "saved": 6851,
-    "reduction": 89.74,
-    "strategy": "dedupe+extractive-summary",
-    "archived": 32,
-    "estimated": true
+    "after": 4784,
+    "saved": 2850,
+    "reduction": 37.33,
+    "strategy": "exact-dedupe",
+    "archived": 15,
+    "estimated": true,
+    "budgetExceeded": true
   },
+  "official_tokenizer_result": "tokenizer-results.json",
   "not_verified": [
-    "browser visual acceptance",
     "native command invocation",
-    "official tokenizer/API billing",
-    "transparent context interception",
-    "older Desktop versions"
+    "Electron Desktop/version matrix",
+    "real provider billing and task quality",
+    "automatic durable context lifecycle integration",
+    "multi-process/power-loss recovery"
   ],
-  "privacy": "No launch URLs, cookies, credential files, runtime paths, raw archives or user memories included."
+  "privacy": "No launch URLs, tokens, cookies, private paths, raw archives or personal memories included."
 }

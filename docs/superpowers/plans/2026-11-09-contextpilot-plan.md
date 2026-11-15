@@ -1,5 +1,7 @@
 # DSH ContextPilot Implementation Plan
 
+Historical initial implementation record. Current verified behavior and remaining work are documented in `docs/SAFETY-STATUS.md`, `docs/TEST-REPORT.md` and `docs/V1.1.md`.
+
 > **For agentic workers:** This plan was executed inline in the current session.
 
 **Goal:** Build a runnable, local-first DSH plugin with explicit memory and optimization APIs.

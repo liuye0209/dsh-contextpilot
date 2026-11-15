@@ -27,6 +27,9 @@ Official references: [CLI help](https://github.com/deepseek-ai/deepseek-harness/
 | Process restart and same memory write | Existing record merged, proving disk recovery |
 | Explicit compaction | Current request retained, duplicate input reduced, archive written |
 | Project `uninstall.ps1 -Profile web` | PASS, dependency and bundle removed from isolated profile |
+| Impossible context budget | HTTP 422; original unique constraints preserved |
+| Full HTTP export | Includes original archive payloads |
+| Authenticated Chrome UI | Desktop 1365×900 / mobile 390×844; refresh/export and console checks PASS |
 
 ## Compatibility fix discovered by the real host
 
@@ -50,6 +53,20 @@ node scripts/verify-dsh.mjs # second independent host process checks persisted s
 
 The smoke script prints sanitized checks, never launch tokens or cookies. It starts a real CLI process, exchanges the official launch token for a cookie, calls live HTTP routes, and terminates its child. It writes only synthetic test data into the explicitly selected DSH_HOME. Do not point it at a personal production home. For teardown use `uninstall.ps1 -Profile web` with that same DSH_HOME; `-PurgeData` additionally deletes ContextPilot's data there.
 
+### Optional real browser checks
+
+No Browser plugin was available during verification; Playwright Core 1.56.1 used the installed Chrome in a new isolated browser context. Browser libraries are optional test dependencies, not plugin runtime dependencies:
+
+```powershell
+npm install --prefix "$validation\browser" --no-audit --no-fund playwright-core@1.56.1
+$env:DSH_BROWSER_MODULE = Join-Path $validation 'browser\node_modules\playwright-core\index.mjs'
+$env:DSH_CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$env:CONTEXTPILOT_SCREENSHOT_DIR = Join-Path $validation 'screenshots'
+node scripts/verify-dsh.mjs
+```
+
+The flow is: official authentication exchange → Dashboard renders → refresh returns stats → export produces a download → mobile viewport has no horizontal overflow. Page title, meaningful cards and console errors are checked. Screenshots remain outside the source repository. A missing favicon originally emitted a 404; the page now declares an inline empty icon, and the same browser check passes.
+
 ## Remaining boundaries
 
-This verifies installation and runtime HTTP behavior, not browser rendering, native command invocation, model quality, tokenizer billing, or transparent context interception. The old Desktop 0.2.1-rc.3 environment is not covered. Optional native dependency lifecycle scripts were not approved by npm during CLI installation; these checks do not claim PowerShell subprocess, native terminal or shell-runtime validation. Existing fail-open behavior when the trust service is missing/throws remains a separate hardening task.
+CLI/HTTP and authenticated Chrome UI now pass. Native command invocation, model quality, real API billing and transparent context interception remain unverified. The old Electron Desktop 0.2.1-rc.3 environment is not covered; the package declares only the tested DSH version. Optional native dependency lifecycle scripts were not approved by npm during CLI installation, so these checks do not claim native terminal or shell-runtime validation. Trust-service failure now rejects requests; the corresponding regression proof is in `hardening.test.mjs`.

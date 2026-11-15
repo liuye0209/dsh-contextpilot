@@ -1,25 +1,24 @@
 # Test report
 
-Release preparation verification: 2026-11-15 (Asia/Shanghai).
+Verified on 2026-11-15 (Asia/Shanghai).
 
 | Check | Result |
 | --- | --- |
-| `npm test` | 20 passed, 0 failed; existing tests preserved |
-| `npm run check` | All three library modules passed syntax checks |
-| PowerShell AST parse | Both install and uninstall scripts passed |
-| `node scripts/benchmark.mjs` | 7,634 → 783 estimated tokens, 89.74% reduction |
+| npm test | 33 passed, 0 failed |
+| npm run check | Library JavaScript syntax passed |
+| node --check scripts/verify-dsh.mjs | Real-host/browser runner syntax passed |
+| PowerShell AST parse | Install/uninstall syntax passed |
+| Real CLI | Official DSH 0.2.2-rc.1, isolated web profile, authenticated HTTP checks passed |
+| Chrome UI | 1365×900 and 390×844; meaningful content, refresh/export, no app console errors or horizontal overflow |
+| Conservative heuristic benchmark | 7,634 → 4,784 estimated content tokens; 37.33% |
+| Official DeepSeek-V3 tokenizer | 7,783 → 4,873 content tokens; 37.39%, no API billing |
 
-The 100-message test is synthetic and does not represent 100 live DSH model turns. The unit command test proves registration only. The separate official CLI integration passes as described below; browser visual acceptance, tokenizer verification, task-quality benchmarks and complete rollback workflows remain unverified. See `LIMITATIONS.md` for security and data-management boundaries.
+The 13 added regressions were run before their fixes and failed on the original behavior. They cover missing/throwing/invalid trust decisions, full backup restore, dependent deletion, reset, malformed import, exact code preservation, explicit budget refusal, error-stack retention and unfenced code structure.
 
-The test suite uses Node's built-in test runner and temporary directories. It covers multilingual token estimation, secret redaction, duplicate preservation rules, tool-output retention, bounded compaction, memory ranking, project isolation, import/export, corruption recovery, archive durability and host registration.
+Two existing compaction checks were updated for the stronger contract: instead of requiring lossy shortening of unique history, they now require every unique message to survive and an explicit over-budget result. No tests were deleted. The 100-message scenario is synthetic, not 100 paid model turns.
 
-Run:
+Run the unit suite with npm test. Reproduce real host and browser checks using [DSH-INTEGRATION.md](DSH-INTEGRATION.md); tokenizer instructions are in [TOKEN-BENCHMARK.md](TOKEN-BENCHMARK.md).
 
-```powershell
-npm test
-npm run check
-```
+Machine-readable check results: [verification-results.json](verification-results.json) and [tokenizer-results.json](tokenizer-results.json). These contain no personal memories, credentials, launch tokens, cookies or raw archives.
 
-The unit suite is deterministic and does not call a model, network service or DSH process. Separately, `scripts/verify-dsh.mjs` launches the installed official DSH CLI and exercises authenticated live HTTP routes. The Windows DSH 0.2.2-rc.1 integration now passes; see `DSH-INTEGRATION.md`. Real model API token counts remain unverified.
-
-Sanitized machine-readable check results are in [verification-results.json](verification-results.json). They contain observed statuses and synthetic benchmark counts only; no launch token, cookie, raw archive or personal memory is published.
+Not claimed: arbitrary-profile compatibility, native command invocation, model task quality, real API savings, a complete automatic context lifecycle integration, or power-loss/multi-process database safety.

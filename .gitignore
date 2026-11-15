@@ -23,6 +23,8 @@ contextpilot-export*.json
 *.tmp
 *.bak
 *.swp
+__pycache__/
+*.pyc
 .vscode/
 .idea/
 

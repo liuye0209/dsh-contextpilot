@@ -35,10 +35,12 @@ test('tool output keeps errors, warnings and paths while dropping noise', () => 
   assert.ok(result.savedTokens > 0)
 })
 
-test('compactMessages archives middle history and protects current request', () => {
+test('compactMessages archives exact duplicates and preserves all unique history', () => {
   const messages = [
     { role: 'system', content: 'Never remove this constraint.' },
     ...Array.from({ length: 30 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `historical detail ${i} `.repeat(20) })),
+    { role: 'assistant', content: 'Exact duplicate result' },
+    { role: 'assistant', content: 'Exact duplicate result' },
     { role: 'user', content: 'Current request must remain.' }
   ]
   const result = compactMessages(messages, { maxTokens: 180, recentMessages: 4 })
@@ -46,6 +48,9 @@ test('compactMessages archives middle history and protects current request', () 
   assert.equal(result.messages[0].content, 'Never remove this constraint.')
   assert.equal(result.messages.at(-1).content, 'Current request must remain.')
   assert.ok(result.archived.length > 0)
+  for (const message of messages) assert.ok(result.messages.some((kept) => kept.content === message.content))
+  assert.equal(result.budgetExceeded, true)
+  assert.equal(result.requires_action, true)
 })
 
 test('memory search favours pinned project memories', () => {
@@ -63,11 +68,13 @@ test('recall is bounded by token budget', () => {
   assert.ok(result.tokens <= 60)
 })
 
-test('100-turn session remains bounded and keeps the latest request', () => {
+test('100-turn unique session refuses an impossible budget and preserves the full task', () => {
   const messages = [{ role: 'system', content: 'keep policy' }, ...Array.from({ length: 100 }, (_, i) => ({ role: 'assistant', content: `turn ${i} result `.repeat(12) })), { role: 'user', content: 'latest task' }]
   const result = compactMessages(messages, { maxTokens: 400, recentMessages: 8 })
   assert.equal(result.messages.at(-1).content, 'latest task')
-  assert.ok(result.afterTokens <= 400 + estimateTokens('keep policy') + estimateTokens('latest task'))
+  assert.equal(result.budgetExceeded, true)
+  assert.equal(result.status, 'budget_exceeded')
+  assert.deepEqual(result.messages, messages)
 })
 
 test('long-term and project memories remain searchable across session ids', () => {

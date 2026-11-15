@@ -7,4 +7,5 @@ const messages = [
 ]
 const result = compactMessages(messages, { maxTokens: 900, recentMessages: 8 })
 const before = estimateTokens(messages)
-console.log(JSON.stringify({ before, after: result.afterTokens, saved: result.savedTokens, reduction: Number(((1 - result.afterTokens / before) * 100).toFixed(2)), strategy: result.strategy, archived: result.archived.length, estimated: true }, null, 2))
+const report = { before, after: result.afterTokens, saved: result.savedTokens, reduction: Number(((1 - result.afterTokens / before) * 100).toFixed(2)), strategy: result.strategy, archived: result.archived.length, estimated: true, budgetExceeded: result.budgetExceeded }
+console.log(JSON.stringify(process.argv.includes('--export-sample') ? { ...report, beforeMessages: messages, afterMessages: result.messages } : report, null, 2))

@@ -27,7 +27,7 @@
     "check": "node --check lib/engine.js && node --check lib/storage.js && node --check lib/index.js",
     "pack": "npm pack"
   },
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=20", "dsh": "0.2.2-rc.1" },
   "license": "MIT",
   "keywords": ["dsh", "dsh-plugin", "memory", "context", "token-optimization"],
   "dsh": {
