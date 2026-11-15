@@ -2,6 +2,8 @@
 
 **Version 1.0.0 · Local-first memory and token optimization plugin for DeepSeek Harness (DSH)**
 
+**当前工作区包含 V1.1 Phase 1 自动生命周期集成（尚未发布新版本）。** [接口审计](docs/V1.1-PHASE1-API-AUDIT.md) · [验收报告](docs/V1.1-PHASE1-TEST-REPORT.md)
+
 [中文说明](#中文说明) · [English](#english)
 
 ## 中文说明
@@ -14,9 +16,10 @@ DSH ContextPilot 提供长期 DSH 对话的本地记忆、项目隔离、历史�
 - 项目隔离与记忆去重：按项目指纹合并重复记忆，避免跨项目误召回。
 - 关键词检索：结合项目匹配、置顶、重要性、置信度、新鲜度和 Token 预算。
 - 工具输出优化：只合并相同日志行，不截断唯一代码、路径、错误或堆栈。
-- 压缩与源数据保留：重复消息去除、抽取摘要、预算控制；原始数据保存在档案中，恢复需手动读取。
+- 压缩与源数据保留：只去除完全相同的普通助手消息，预算不足明确拒绝；原始数据保存在档案中，恢复需手动读取。
 - 原子写入、损坏恢复、包含原始档案的完整导入导出、关联删除与磁盘重置。
 - DSH HTTP API、Dashboard、`/context` 和 `/memory` 命令适配。
+- V1.1 Phase 1：官方 Workspace/Session 自动关联、请求前检索、用户级参考上下文注入、完成轮次的记忆审核队列；不需要先执行 `/memory search`。
 
 ### 架构
 
@@ -26,7 +29,8 @@ DSH Cordis host
    ▼
 lib/index.js ── Dashboard + API + command adapter
    ├── lib/storage.js ── JSON store, archives, recovery
-   └── lib/engine.js ─── redaction, retrieval, dedupe, compaction
+   ├── lib/engine.js ─── redaction, retrieval, dedupe, compaction
+   └── lib/lifecycle.js ─ official Workspace / Agent / Session / user-context
 ```
 
 运行数据默认位于 `%USERPROFILE%\.dsh\contextpilot`。L0 系统/开发者指令由宿主控制；L1-L4 由记忆、项目、会话档案和显式 API 输入承载。
@@ -57,6 +61,46 @@ dsh plugin --profile web add .\dsh-contextpilot-1.0.0.tgz
 已于 2026-11-15 使用官方 `@deepseek-ai/dsh@0.2.2-rc.1` 在隔离 `DSH_HOME` 完成真实安装、启动、HTTP 认证和接口验证。CLI 安装在独立验证目录，未修改用户全局 PATH。DSH 自身要求 Node ≥24.9。复现步骤见 [真实 CLI 验证报告](docs/DSH-INTEGRATION.md)。如果当前终端找不到 `dsh`，安装脚本仍会只打印命令。
 
 ### 使用
+
+#### 自动记忆工作流（V1.1 Phase 1）
+
+正常打开项目并启动会话即可。插件使用官方 Workspace UUID，不用终端当前目录或全局 `activeProject` 猜测项目。新 Session、恢复 Session、同项目的多个 Session 都在同一官方项目作用域检索。
+
+在正常对话中发送明确确认句，例如 `确认：数据库使用 PostgreSQL。` 或 `decision: database use PostgreSQL`。只有成功完成的轮次进入默认审核队列；助手推测、工具输出、生成的运行时上下文、引用/代码块、失败及取消轮次不会自动保存。筛选是保守规则，不使用外部模型。
+
+```text
+/context status                 # 查看当前 scope.project_id 和 session_id
+/memory review                  # 查看本项目待审内容及 candidate_id
+/memory approve <candidate_id>  # 明确批准；冲突记录也保留旧记忆，不覆盖
+/memory reject <candidate_id>
+```
+
+批准后开启同项目新会话，直接询问 `数据库应该使用什么？`，相关记忆会自动以带来源的 **user 级历史资料快照**参与请求，不会变成 system/developer 指令。无关键词命中、项目身份未知、服务故障、检索超时或预算不足时不注入。宿主负责快照去重和重试；本插件不修改原消息、ID 或工具调用关系。
+
+#### 自动功能配置
+
+通过已认证的 `POST /dsh-contextpilot/api/config` 修改，仍使用下方 PowerShell 示例创建的 `$api` 和 `$dshSession`；Dashboard 保留现有界面，审核也可通过命令完成。
+
+| 配置 | 默认值 | 含义 |
+|---|---|---|
+| enabled | true | false 关闭自动检索、注入和采集；原有手动命令保留 |
+| auto_retrieve | true | 独立关闭检索 |
+| auto_inject | true | 独立关闭注入，仍可检索和采集 |
+| auto_capture | review | off / review / auto；auto 仅保存明确确认且无检测到冲突的候选，否则送审 |
+| max_context_tokens | 1200 | 新增记忆参考文本的估算预算，1–8192；包括插件边界，不包含宿主公共快照包装 |
+| project_isolation | true | 安全开关；false 停止自动参与，不会放宽为跨项目检索 |
+| debug | false | 仅记录状态、耗时、估算量，不输出记忆原文或凭据 |
+
+```powershell
+# 关闭全部自动功能
+Invoke-RestMethod -WebSession $dshSession -Method Post -Uri "$api/config" -ContentType 'application/json' -Body '{"enabled":false}'
+# 重新启用，采用审核模式；原 maxContextTokens 压缩预算与此独立
+Invoke-RestMethod -WebSession $dshSession -Method Post -Uri "$api/config" -ContentType 'application/json' -Body '{"enabled":true,"auto_retrieve":true,"auto_inject":true,"auto_capture":"review","max_context_tokens":1200,"project_isolation":true}'
+```
+
+迁移保持 schema_version=1 和旧配置；新增字段有默认值，原手动 API 保留。**旧记忆及导入记忆默认不参与自动召回**，因旧版无法证明导入来源。明确审查内容后，可通过 `POST /api/memory/approve`，提交 `{"memory_id":"…","project_id":"…"}` 批准。旧手工项目名不会自动映射为官方 UUID；需要用户明确将选定记录归入 `/context status` 显示的项目（停用宿主后使用公开 `MemoryStore.updateMemory(id,{project_id})`，再 `approveMemory(id,project_id)`，或在当前项目重新 `/memory pin`）。升级前保留完整备份；备份可能含敏感信息。
+
+目录移动没有官方透明重绑定接口：旧 Session 的官方关联保留，新位置的新 Session 使用独立 Workspace，需明确审核迁移记忆。切换执行子目录不切换项目。插件删除/重置和缓存失效不删除 DSH 自己的聊天档案，已送入历史的资料可能仍存在于原 Session 中；需要彻底移除时同时管理宿主 Session 和外部备份。
 
 先运行 `dsh web --no-open`，使用终端打印的启动 URL 完成认证。示例会在本机内存中保留 Cookie；不要把启动 URL 或 Cookie 发到 Issue、日志或仓库。实际测试使用系统分配的回环端口，不要求 3080。
 
@@ -101,9 +145,10 @@ GET  /memory/search  POST /memory      DELETE /memory
 POST /project      POST /recall       POST /compact
 POST /tool-output  GET  /export       POST /import
 POST /reset
+GET  /lifecycle    GET/POST /review   POST /memory/approve
 ```
 
-命令适配（注册已测试，真实 DSH 参数传递与返回值协议尚未验证，使用 HTTP API 作为可靠调用入口）：
+命令适配（已通过真实 DSH 官方命令注册器执行，按接收 Session 的项目隔离）：
 
 ```text
 /context status
@@ -114,13 +159,17 @@ POST /reset
 /memory pin <内容>
 /memory forget <关键词>
 /memory export
+/memory review
+/memory approve <candidate_id>
+/memory reject <candidate_id>
 ```
 
-`/context compact` 会提示宿主限制，因为当前公开 DSH API 不会把当前消息列表交给普通插件；需要通过 `POST /api/compact` 显式传入 `messages`。
+`/context compact` 提供显式 API 使用提示；需要通过 `POST /api/compact` 传入 `messages`。自动记忆走独立官方 context 合同，不对原生聊天做自动有损压缩。`/memory export` 仍导出整个插件数据库，包含其他项目及原档案；不是当前项目专属备份。
 
 ### 验证结果
 
-- 33 项 Node 测试全部通过，包含信任校验异常、完整备份恢复、关联删除和预算拒绝回归。
+- 原有 33 项回归与新增 20 项测试，共 **53 项**通过；覆盖自动生命周期、HTTP 审核、旧数据迁移和真实双进程写入。
+- 真实 DSH Web 宿主完成自动召回、项目隔离、审核批准、进程重启恢复、开关和故障降级；使用本地确定性测试 Provider，验证请求边界，不代表真实远程模型或账单验证。见 [Phase 1 报告](docs/V1.1-PHASE1-TEST-REPORT.md)。
 - JavaScript 语法检查通过。
 - 当前保守策略的本地合成样本估算：7,634 → 4,784，降幅 **37.33%**。
 - DeepSeek 官方 V3 tokenizer（固定模型修订版）对同一合成消息内容计数：7,783 → 4,873，降幅 **37.39%**。不包含聊天模板、工具 schema 或真实 API 账单。
@@ -145,23 +194,23 @@ POST /reset
 - 真实 CLI 验证覆盖 Windows、Node 26.7.0、DSH `0.2.2-rc.1` 和独立 web profile；不代表旧 Desktop 版本或所有 profile 都兼容。
 - Chrome 桌面/手机布局已验证，尚未验证 Electron Desktop 和所有历史版本；`engines.dsh` 限定为已验证的 `0.2.2-rc.1`。
 - 已有官方 V3 tokenizer 内容计数对照，仍缺指定模型/路由的真实 API 用量和任务质量对照。
-- 当前 DSH 有公开的 system-prompt assembly、`agent/pre-step`、`llm/stream` 和 Session 扩展点；插件尚未接入完整自动上下文管理。请求不能在 `llm/stream` 中随意重写，必须保持宿主的持久化、消息标识和工具调用配对。
-- 原生命令的参数/返回值协议仍待真实调用验证。
+- 自动记忆已通过官方生命周期和用户级 context 接入，不等于完整拦截/压缩 DSH 原生上下文；未改写冻结的 LLM 请求。历史资料边界提示不能保证模型永不受提示注入影响。
+- 自动采集及冲突检测是保守的词汇规则，不能证明语义冲突或事实完整性；默认审核。队列上限 1000 条，不会无限追加完整聊天。
 - 完整备份和关联删除已实现；旧版只有档案索引的备份需要原档案文件才能恢复。HTTP 请求体上限为 4 MiB，更大的备份可通过公开 `MemoryStore.importData()` 离线恢复。
 - 无法同时保证任意历史的完整保留和任意小预算；当前明确拒绝超预算任务，供用户扩大预算或调整任务范围。
-- 存储仍面向单进程；没有完成多进程锁、掉电恢复和系统级安全擦除验证。已复制到插件目录外的备份需另行管理。
+- 写入使用相邻独占锁和写前重载，已有双进程追加验证；竞争时自动路径降级。异常进程退出可能留下 `.write-lock`，插件不会擅自删除，需停用所有写入方后人工核实。没有掉电、网络文件系统锁或系统级安全擦除保证。外部备份另行管理。
 
 详见 [PHASE-0](docs/PHASE-0.md)、[LIMITATIONS](docs/LIMITATIONS.md)、[ARCHITECTURE](docs/ARCHITECTURE.md)、[TEST-REPORT](docs/TEST-REPORT.md) 和 [V1.1](docs/V1.1.md)。
 
 ### V1.1 计划
 
-在 CLI、Chrome UI、完整备份和官方 tokenizer 对照基础上，继续原生命令、基于公开 Session/agent 生命周期的宿主接入、真实 API 用量/质量对照、多进程锁和历史版本矩阵验证。
+Phase 1 已落实官方生命周期自动记忆及原生命令协议，详见本轮报告。真实 API 用量/质量、语义检索及历史版本/Electron 矩阵属于后续工作。
 
 ## English
 
 DSH ContextPilot is a local-first memory and context optimization plugin for DeepSeek Harness. It stores traceable project memory, retrieves relevant history, and performs reversible optimization for duplicate messages and noisy tool output.
 
-The plugin archives source payloads before lossy compaction and filters common credential patterns on ordinary memory writes. Archive/import payloads are not fully redacted. Manual source recovery is available; automatic rollback and complete fact retention are not verified. No cloud database or paid embedding API is required.
+The plugin archives explicit compaction inputs, preserves unique messages and filters common credential patterns on ordinary memory writes. Archive/import payloads are not fully redacted. Source recovery is manual. No cloud database or paid embedding API is required.
 
 Features include project-isolated JSON memory, bounded keyword retrieval, memory dedupe, tool-output filtering, reversible compaction, corruption recovery, import/export, a trust-fenced DSH HTTP API, a Dashboard, and `/context`/`/memory` command adapters.
 
@@ -171,10 +220,12 @@ npm pack
 .\scripts\install.ps1 -Profile web
 ```
 
-The repository contains 33 passing deterministic tests. The safe exact-deduplication sample reduces heuristic content counts by 37.33%; the official DeepSeek-V3 tokenizer counts 7,783 → 4,873 content tokens (37.39%). These are synthetic content comparisons, not provider bills. The former 89.74% lossy result is retired.
+The working tree includes unreleased V1.1 Phase 1: official Workspace/Session binding, pre-step retrieval, optional user-role reference context, and completed-turn memory review. Send an explicit statement such as `decision: database use PostgreSQL`, then `/memory review` and `/memory approve <candidate_id>`. A new Session in the same official Workspace can recall it without a search command. No paid model calls are added. Config keys and safe migration are described above; imported/legacy memories require local approval, and unknown project identity never falls back to another project.
+
+The repository contains 53 passing tests (33 unchanged regressions + 20 new checks). The safe exact-deduplication sample reduces heuristic content counts by 37.33%; the official DeepSeek-V3 tokenizer counts 7,783 → 4,873 content tokens (37.39%). These are synthetic content comparisons, not provider bills. The former 89.74% lossy result is retired.
 
 Real CLI installation and loading were verified on Windows with DSH 0.2.2-rc.1 in an isolated web profile: authenticated status, stats, Dashboard HTTP, memory persistence and explicit compaction passed. See [docs/DSH-INTEGRATION.md](docs/DSH-INTEGRATION.md), [docs/PHASE-0.md](docs/PHASE-0.md), [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 
-Authenticated Chrome desktop/mobile refresh and export checks now pass. Trust failures deny requests (503), full backups include original archives, forget/reset clean managed disk copies, and impossible budgets return 422 without truncating unique messages. See [docs/SAFETY-STATUS.md](docs/SAFETY-STATUS.md). Native command invocation, Electron compatibility and real provider billing remain unverified.
+Authenticated Chrome desktop/mobile refresh and export checks pass. Trust failures deny requests (503), full backups include original archives, forget/reset clean managed disk copies, and impossible budgets return 422 without truncating unique messages. Phase 1 also passes real official Web/Agent/Session lifecycle acceptance with a deterministic local Provider, including native command execution, retry, streaming and process restart. This is not a remote-model or billing benchmark. Electron compatibility remains unverified. See [Phase 1 evidence](docs/V1.1-PHASE1-TEST-REPORT.md) and [safety status](docs/SAFETY-STATUS.md).
 
 The verified DSH CLI requires Node >=24.9.0. HTTP clients must first exchange the local launch URL for a cookie and send it on subsequent requests; unauthenticated status requests return 401. Public sanitized check results are available in [docs/verification-results.json](docs/verification-results.json).

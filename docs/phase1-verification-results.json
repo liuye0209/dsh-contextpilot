@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-15T06:14:40.071Z",
+  "dshVersion": "0.2.2-rc.1",
+  "profile": "real isolated official web",
+  "provider": "local deterministic; no API billing",
+  "phases": [
+    {
+      "scenario": "before-restart",
+      "checks": [
+        {
+          "name": "completed human decision enters review; explicit approval creates memory",
+          "passed": true
+        },
+        {
+          "name": "new Session automatically recalls approved project memory through official user context",
+          "passed": true
+        },
+        {
+          "name": "A/B official Workspace identity and concurrent live Session isolation",
+          "passed": true
+        },
+        {
+          "name": "simultaneous A/B agent requests retain separate memory snapshots",
+          "passed": true
+        },
+        {
+          "name": "unrelated task clears current memory snapshot",
+          "passed": true
+        },
+        {
+          "name": "native command registry executes /context and /memory with official result protocol",
+          "passed": true
+        },
+        {
+          "name": "real request retry keeps one unchanged snapshot; interpolation disabled; streaming completes",
+          "passed": true
+        },
+        {
+          "name": "tool-call/result IDs remain paired across the official two-step loop (unknown tool safely rejected)",
+          "passed": true
+        },
+        {
+          "name": "official optional-context suppression is respected",
+          "passed": true
+        },
+        {
+          "name": "terminal model failure does not capture uncompleted user decisions",
+          "passed": true
+        },
+        {
+          "name": "user cancellation during a real streamed turn does not capture partial results",
+          "passed": true
+        },
+        {
+          "name": "disabled automatic context leaves native streaming and commands working",
+          "passed": true
+        },
+        {
+          "name": "database unavailable: native real-host turn completes without recalled content",
+          "passed": true
+        }
+      ],
+      "provider": "local deterministic; no remote model or billing",
+      "passed": true
+    },
+    {
+      "scenario": "after-process-restart",
+      "checks": [
+        {
+          "name": "new DSH process resumes persisted Session, same Workspace and automatic project memory",
+          "passed": true
+        }
+      ],
+      "provider": "local deterministic; no remote model or billing",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "tests": {
+    "original": 33,
+    "added": 20,
+    "passed": 53,
+    "failed": 0
+  },
+  "validationBoundary": "Official installed Web host, unpacked npm package, deterministic local Provider; no remote-model quality or billing claim",
+  "packageVerification": {
+    "productFilesSha256": {
+      "lib/index.js": "98bc2a1ebfe3eda7b8f5becc1aaf6ebcecad225fa462db4491d3d96213166b00",
+      "config/default.json": "4caecc8492969794930646408aa10b63f83470404cf867b4c726b3133a8b142d",
+      "lib/lifecycle.js": "0849b391dc1cd582ba2fb9b99e36df0d6e3e675e89f1be06638188ba5ce0150c",
+      "lib/engine.js": "164e9654d010be7718fad71ed1fbf19dce9041b228950cfe96909b4527b41617",
+      "lib/storage.js": "9f56d14c1aebce42b87b80669591706db9b8174bd8fb7ccd89468a03130b8bae"
+    },
+    "fileCount": 39,
+    "sha256": "fce491ed7d5752f982c7cef9baa3fc897b5931527aedf5fb8adab16cc32ce7fd",
+    "productFilesMatchWorkingTree": true,
+    "runtimeDataIncluded": false
+  },
+  "checks": {
+    "powerShellInstallUninstallSyntax": "passed",
+    "originalTestFilesUnchanged": true,
+    "javaScriptFiles": 14,
+    "gitDiffWhitespace": "passed",
+    "repeatedConcurrencyTrials": 12,
+    "independentReviewBlockers": 0
+  }
+}

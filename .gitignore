@@ -11,6 +11,9 @@ node_modules/
 *.sqlite
 *.sqlite3
 *.corrupt.json
+*.write-lock
+.contextpilot-staging-*/
+.contextpilot-previous-*/
 contextpilot-data/
 contextpilot/
 archives/

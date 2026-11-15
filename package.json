@@ -24,7 +24,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check lib/engine.js && node --check lib/storage.js && node --check lib/index.js",
+    "check": "node --check lib/engine.js && node --check lib/storage.js && node --check lib/lifecycle.js && node --check lib/index.js && node --check scripts/verify-lifecycle-dsh.mjs && node --check scripts/fixtures/phase1-host.mjs",
     "pack": "npm pack"
   },
   "engines": { "node": ">=20", "dsh": "0.2.2-rc.1" },

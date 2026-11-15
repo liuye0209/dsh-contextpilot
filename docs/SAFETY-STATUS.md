@@ -42,3 +42,18 @@ store.importData(JSON.parse(fs.readFileSync('backup.json', 'utf8')), 'replace')
 ```
 
 Use a deliberately selected restore directory and verify it before replacing data. Full backups contain raw local content and must not be committed or shared publicly.
+
+## V1.1 Phase 1 follow-up — 2026-11-15
+
+This section supersedes the earlier pending-integration/single-process status without removing that historical repair record. See [API audit](V1.1-PHASE1-API-AUDIT.md), [architecture](ARCHITECTURE.md) and [test report](V1.1-PHASE1-TEST-REPORT.md).
+
+- Automatic memory now uses official Workspace identity, agent/created, agent/pre-step, session/event and optional user-role systemPrompt.context. No private runtime, Shell Runtime, original message, tool-pair or frozen request mutation.
+- Unknown project identity never falls back to a global project. Filesystem relocation is not guessed; old official membership persists and new locations are separate until an explicit memory migration.
+- Current completed human confirmation statements only; deterministic extraction, no paid model calls. Default review, explicit approval, dedupe, conservative conflict links and no overwriting of old facts. Secrets matching known patterns, quoted/code material, assistants, tools and generated context are excluded. This is not a guarantee of universal secret or semantic-conflict detection.
+- Legacy/imported memories cannot self-authorize automatic retrieval. Imported Session claims are unverified; live host identity is checked again. Existing manual search remains available.
+- Per-session, revision-checked snapshots and bounded retrieval prevent stale async results after forget/reset/import/update. Health failure, timeouts and unknown association leave the native host conversation running. Debug logs contain counts/timings/status, not original messages.
+- Existing fail-closed HTTP trust applies to all new review/approval routes. Review queues and provenance participate in full backup and local cascading deletion/reset.
+- All public writes, including save, acquire an adjacent exclusive lock and reload current state. Two real Node processes retain 24 committed records in the concurrency regression. Lock contention degrades automatic features; abandoned locks are not deleted automatically. Directory swap still has no power-loss or forced-termination guarantee.
+- 53 tests pass (all 33 original tests preserved). Real official Web/Agent/Session acceptance uses a local deterministic Provider, covering automatic recall, A/B concurrency, commands, retry, tool/result pairing, suppression, failure/cancellation and process restart. This does not establish remote-model quality, billing or Electron compatibility.
+- Deleting plugin records does not erase previously committed DSH Session context messages. The host's own supersession wrapper clears the current reference snapshot, but old Session history and external backups require separate user-managed deletion.
+- Final review separated candidate identity from memory/archive deletion authority; forged imported provenance and identity collisions cannot delete another project's memory, archives or compression records through native forget. A deterministic constructor read/stat race regression also prevents a startup reader from missing a concurrent committed write; real-writer checks passed 12 repeated trials after repair.

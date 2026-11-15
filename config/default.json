@@ -1,5 +1,11 @@
 {
   "enabled": true,
+  "auto_retrieve": true,
+  "auto_inject": true,
+  "auto_capture": "review",
+  "max_context_tokens": 1200,
+  "project_isolation": true,
+  "debug": false,
   "autoCompact": true,
   "mode": "balanced",
   "maxContextTokens": 100000,

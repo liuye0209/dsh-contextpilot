@@ -1,5 +1,7 @@
 # Real DSH CLI integration verification
 
+For the subsequent automatic Workspace/Session/Agent integration, native command execution and process-restart acceptance, see [V1.1 Phase 1](V1.1-PHASE1-TEST-REPORT.md). The checks below preserve the earlier installation/HTTP baseline.
+
 Date: 2026-11-15 (Asia/Shanghai). Platform: Windows x64, Node 26.7.0, PowerShell 7.
 
 Sanitized live check results and benchmark counts are published in [verification-results.json](verification-results.json). This data was refreshed with two consecutive real CLI processes; only an allowlist of check fields is retained. Original logs, local paths, cookies, launch tokens, credentials and runtime memory files are excluded.

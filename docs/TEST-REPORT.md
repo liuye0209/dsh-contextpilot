@@ -1,5 +1,7 @@
 # Test report
 
+This is the V1.0 safety baseline (33 tests). The latest unreleased Phase 1 result is **53/53**, plus real automatic lifecycle acceptance: [V1.1-PHASE1-TEST-REPORT](V1.1-PHASE1-TEST-REPORT.md).
+
 Verified on 2026-11-15 (Asia/Shanghai).
 
 | Check | Result |

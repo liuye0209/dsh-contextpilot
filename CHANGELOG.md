@@ -1,5 +1,16 @@
 # Changelog
 
+## V1.1 Phase 1 — unreleased, 2026-11-15
+
+- Added official Workspace/Session association, agent/pre-step retrieval and optional user-role systemPrompt.context snapshots. Original messages and tool pairs remain host-owned.
+- Added deterministic completed-human-turn capture with off/review/auto controls, a default review queue, explicit approval, source IDs, dedupe, secret rejection and conservative conflict handling. No extra model calls.
+- Added project-scoped retrieval indexes, revision-based invalidation, bounded estimated memory budget, timing diagnostics, timeout/cancellation and native-conversation fallback.
+- Preserved schema 1 and existing configuration/API/archive formats with additive defaults; legacy/imported memories require local approval for automatic recall. Backup/forget/reset include review records; imported Session claims are untrusted.
+- Added fail-fast adjacent write locks and reload-before-write; verified two real Node writers retain committed records. No stale-lock removal or power-loss guarantees.
+- Corrected native command rawInput/CommandResult protocol and receiving-Session project scope; added /memory review|approve|reject and authenticated review/approval/telemetry endpoints.
+- Preserved all 33 baseline regressions; added 20 tests (53 total), plus real isolated official Web/Agent/Session acceptance with a local deterministic Provider, including process restart. Remote model quality/billing and Electron are excluded.
+- Package version remains 1.0.0 pending a separate release decision; this source update does not create a Release/tag or include package binaries or runtime data.
+
 ## Safety and integrity follow-up — 2026-11-15
 
 - Trust-service failure now rejects with 503; authenticated operation and unauthenticated 401 behavior remain verified.
