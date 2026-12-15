@@ -11,11 +11,10 @@ Local-first memory, project-scoped retrieval, and reversible context-budget opti
 
 > **Workspace Note**: The current working tree includes unreleased **V1.1 Phase 1** automatic lifecycle integration (official Workspace/Session binding, pre-request retrieval, user-role reference injection, and completed-turn review queue). See [API Audit](docs/V1.1-PHASE1-API-AUDIT.md) and [Acceptance Report](docs/V1.1-PHASE1-TEST-REPORT.md).
 
-## Demo & UI Preview (Placeholder)
-
-> **Recommended Screenshots to Add (`docs/screenshots/`)**:
-> - [ ] `dashboard-desktop.png`: Authenticated ContextPilot Dashboard at desktop viewport showing project memory list, review queue, and token stats
-> - [ ] `cli-lifecycle-flow.png`: Terminal capture of `/context status`, `/memory review`, and `/memory approve <candidate_id>` inside a DSH session
+<!-- Demo & UI Preview — Recommended Screenshots to Add (docs/screenshots/):
+- [ ] dashboard-desktop.png: Authenticated ContextPilot Dashboard at desktop viewport showing project memory list, review queue, and token stats
+- [ ] cli-lifecycle-flow.png: Terminal capture of `/context status`, `/memory review`, and `/memory approve <candidate_id>` inside a DSH session
+-->
 
 ## Why & Key Features
 

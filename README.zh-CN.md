@@ -11,11 +11,10 @@
 
 > **工作区说明**：当前工作区包含尚未发版的 **V1.1 Phase 1** 自动生命周期集成（官方 Workspace/Session 绑定、请求前检索、用户级参考上下文注入与完成轮次审核队列）。详见 [接口审计](docs/V1.1-PHASE1-API-AUDIT.md) 与 [验收报告](docs/V1.1-PHASE1-TEST-REPORT.md)。
 
-## 效果预览（待补充截图）
-
-> **建议补充的截图清单（`docs/screenshots/`）**：
-> - [ ] `dashboard-desktop.png`：已认证状态下的 ContextPilot Dashboard 桌面视图（项目记忆列表、审核队列与统计面板）
-> - [ ] `cli-lifecycle-flow.png`：DSH 会话内执行 `/context status`、`/memory review` 与 `/memory approve <candidate_id>` 的终端交互流程
+<!-- 效果预览 — 建议补充的截图清单（docs/screenshots/）：
+- [ ] dashboard-desktop.png：已认证状态下的 ContextPilot Dashboard 桌面视图（项目记忆列表、审核队列与统计面板）
+- [ ] cli-lifecycle-flow.png：DSH 会话内执行 `/context status`、`/memory review` 与 `/memory approve <candidate_id>` 的终端交互流程
+-->
 
 ## 核心痛点与特性
 
