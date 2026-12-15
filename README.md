@@ -11,10 +11,58 @@ Local-first memory, project-scoped retrieval, and reversible context-budget opti
 
 > **Workspace Note**: The current working tree includes unreleased **V1.1 Phase 1** automatic lifecycle integration (official Workspace/Session binding, pre-request retrieval, user-role reference injection, and completed-turn review queue). See [API Audit](docs/V1.1-PHASE1-API-AUDIT.md) and [Acceptance Report](docs/V1.1-PHASE1-TEST-REPORT.md).
 
-<!-- Demo & UI Preview — Recommended Screenshots to Add (docs/screenshots/):
-- [ ] dashboard-desktop.png: Authenticated ContextPilot Dashboard at desktop viewport showing project memory list, review queue, and token stats
-- [ ] cli-lifecycle-flow.png: Terminal capture of `/context status`, `/memory review`, and `/memory approve <candidate_id>` inside a DSH session
--->
+## Command & Hook Output Preview
+
+Actual `CommandResult` JSON payloads returned by the registered `/memory` and `/context` command handlers (`lib/index.js`) against an isolated `DSH_HOME`:
+
+```jsonc
+// /memory pin Use PostgreSQL 16 for primary persistence
+{
+  "memory_id": "a25fde77-c753-45a3-8760-406f2964ad3e",
+  "project_id": "default",
+  "category": "long_term",
+  "content": "Use PostgreSQL 16 for primary persistence",
+  "source_reference": "command:/memory pin",
+  "importance": 1,
+  "confidence": 0.8,
+  "pinned": true,
+  "token_estimate": 11,
+  "retrieval_approved": true,
+  "merged": false
+}
+
+// /context status
+{
+  "enabled": true,
+  "autoCompact": true,
+  "activeProject": "default",
+  "compatibility": {
+    "dshVersion": "0.2.2-rc.1",
+    "contextHook": true,
+    "contextIntegration": "official user-context + agent/pre-step",
+    "toolOutputHook": false,
+    "dashboard": true,
+    "nativeCommandInvocationVerified": true,
+    "nativeCommandProtocol": "rawInput/CommandResult"
+  },
+  "memoryCount": 1,
+  "projectCount": 0,
+  "sessionCount": 0,
+  "archiveCount": 0
+}
+
+// /memory search PostgreSQL
+[
+  {
+    "memory_id": "a25fde77-c753-45a3-8760-406f2964ad3e",
+    "project_id": "default",
+    "content": "Use PostgreSQL 16 for primary persistence",
+    "pinned": true,
+    "retrieval_approved": true,
+    "score": 1.38
+  }
+]
+```
 
 ## Why & Key Features
 

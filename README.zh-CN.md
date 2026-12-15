@@ -11,10 +11,58 @@
 
 > **工作区说明**：当前工作区包含尚未发版的 **V1.1 Phase 1** 自动生命周期集成（官方 Workspace/Session 绑定、请求前检索、用户级参考上下文注入与完成轮次审核队列）。详见 [接口审计](docs/V1.1-PHASE1-API-AUDIT.md) 与 [验收报告](docs/V1.1-PHASE1-TEST-REPORT.md)。
 
-<!-- 效果预览 — 建议补充的截图清单（docs/screenshots/）：
-- [ ] dashboard-desktop.png：已认证状态下的 ContextPilot Dashboard 桌面视图（项目记忆列表、审核队列与统计面板）
-- [ ] cli-lifecycle-flow.png：DSH 会话内执行 `/context status`、`/memory review` 与 `/memory approve <candidate_id>` 的终端交互流程
--->
+## 命令与生命周期输出预览
+
+以下为在隔离 `DSH_HOME` 下调用 `lib/index.js` 注册的 `/memory` 与 `/context` 原生命令处理器实跑返回的 `CommandResult` JSON 负载：
+
+```jsonc
+// /memory pin Use PostgreSQL 16 for primary persistence
+{
+  "memory_id": "a25fde77-c753-45a3-8760-406f2964ad3e",
+  "project_id": "default",
+  "category": "long_term",
+  "content": "Use PostgreSQL 16 for primary persistence",
+  "source_reference": "command:/memory pin",
+  "importance": 1,
+  "confidence": 0.8,
+  "pinned": true,
+  "token_estimate": 11,
+  "retrieval_approved": true,
+  "merged": false
+}
+
+// /context status
+{
+  "enabled": true,
+  "autoCompact": true,
+  "activeProject": "default",
+  "compatibility": {
+    "dshVersion": "0.2.2-rc.1",
+    "contextHook": true,
+    "contextIntegration": "official user-context + agent/pre-step",
+    "toolOutputHook": false,
+    "dashboard": true,
+    "nativeCommandInvocationVerified": true,
+    "nativeCommandProtocol": "rawInput/CommandResult"
+  },
+  "memoryCount": 1,
+  "projectCount": 0,
+  "sessionCount": 0,
+  "archiveCount": 0
+}
+
+// /memory search PostgreSQL
+[
+  {
+    "memory_id": "a25fde77-c753-45a3-8760-406f2964ad3e",
+    "project_id": "default",
+    "content": "Use PostgreSQL 16 for primary persistence",
+    "pinned": true,
+    "retrieval_approved": true,
+    "score": 1.38
+  }
+]
+```
 
 ## 核心痛点与特性
 
